@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Spotify-inspired web music player with dark immersive theme, playlist management, and playback controls.">
+  <meta name="theme-color" content="#121212">
+  <title>Spotify — Web Player</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='%231ed760'/></svg>">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar__logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+      </svg>
+      <span class="sidebar__logo-text">Spotify</span>
+    </div>
+
+    <!-- Main Nav -->
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-item active" data-page="home" id="nav-home">
+        <svg viewBox="0 0 24 24"><path d="M13.5 1.515a3 3 0 0 0-3 0L3 5.845a2 2 0 0 0-1 1.732V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6h4v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7.577a2 2 0 0 0-1-1.732l-7.5-4.33z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="sidebar__nav-item" data-page="search" id="nav-search">
+        <svg viewBox="0 0 24 24"><path d="M10.533 1.27893C5.35215 1.27893 1.12598 5.41887 1.12598 10.5579C1.12598 15.697 5.35215 19.8369 10.533 19.8369C12.767 19.8369 14.8235 19.0671 16.4402 17.7794L20.7929 22.132C21.1834 22.5226 21.8166 22.5226 22.2071 22.132C22.5976 21.7415 22.5976 21.1083 22.2071 20.7178L17.8634 16.3741C19.1616 14.7849 19.94 12.7634 19.94 10.5579C19.94 5.41887 15.7138 1.27893 10.533 1.27893ZM3.12598 10.5579C3.12598 6.55226 6.42768 3.27893 10.533 3.27893C14.6383 3.27893 17.94 6.55226 17.94 10.5579C17.94 14.5636 14.6383 17.8369 10.533 17.8369C6.42768 17.8369 3.12598 14.5636 3.12598 10.5579Z"/></svg>
+        <span>Search</span>
+      </div>
+    </nav>
+
+    <!-- Library -->
+    <div class="sidebar__library">
+      <div class="sidebar__library-header">
+        <div class="sidebar__library-title">
+          <svg viewBox="0 0 24 24"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.134A1 1 0 0 0 14 3v18a1 1 0 0 0 1 1h.5a1 1 0 0 0 1-1V3a1 1 0 0 0-1.5-.866zM9 2a1 1 0 0 0-1 1v18a1 1 0 1 0 2 0V3a1 1 0 0 0-1-1z"/></svg>
+          <span>Your Library</span>
+        </div>
+        <button class="sidebar__library-add" id="btn-add-playlist" aria-label="Create playlist">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="sidebar__filters">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="playlists">Playlists</button>
+        <button class="filter-pill" data-filter="artists">Artists</button>
+        <button class="filter-pill" data-filter="albums">Albums</button>
+        <button class="filter-pill" data-filter="podcasts">Podcasts</button>
+      </div>
+
+      <!-- Playlist List (populated by JS) -->
+      <div class="sidebar__playlists" id="sidebar-playlists"></div>
+    </div>
+  </aside>
+
+  <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main" id="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar" id="topbar">
+      <div class="topbar__left">
+        <!-- Hamburger (mobile) -->
+        <button class="topbar__hamburger" id="btn-hamburger" aria-label="Open menu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <!-- Back/Forward -->
+        <button class="topbar__nav-btn" id="btn-back" aria-label="Go back">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </button>
+        <button class="topbar__nav-btn" id="btn-forward" aria-label="Go forward">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </button>
+        <!-- Search -->
+        <div class="topbar__search">
+          <svg class="topbar__search-icon" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 015.645 12.438l4.709 4.708a1 1 0 01-1.414 1.414l-4.708-4.709A7.5 7.5 0 1110.5 3zm0 2a5.5 5.5 0 100 11 5.5 5.5 0 000-11z" fill="currentColor"/></svg>
+          <input type="text" class="topbar__search-input" id="search-input" placeholder="What do you want to listen to?" autocomplete="off">
+        </div>
+      </div>
+      <div class="topbar__right">
+        <button class="topbar__user-btn" id="btn-user" aria-label="User menu">S</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="main__content" id="main-scrollable">
+
+      <!-- Greeting -->
+      <div class="greeting">
+        <h1 class="greeting__text" id="greeting-text">Good evening</h1>
+      </div>
+
+      <!-- Quick-Play Grid -->
+      <div class="quick-play" id="quick-play-grid"></div>
+
+      <!-- Section: Made For You -->
+      <section class="section" id="section-made-for-you">
+        <div class="section__header">
+          <h2 class="section__title">Made For You</h2>
+          <button class="section__show-all">Show all</button>
+        </div>
+        <div class="card-row" id="cards-made-for-you"></div>
+      </section>
+
+      <!-- Section: Popular Artists -->
+      <section class="section" id="section-popular-artists">
+        <div class="section__header">
+          <h2 class="section__title">Popular Artists</h2>
+          <button class="section__show-all">Show all</button>
+        </div>
+        <div class="card-row" id="cards-popular-artists"></div>
+      </section>
+
+      <!-- Section: New Releases -->
+      <section class="section" id="section-new-releases">
+        <div class="section__header">
+          <h2 class="section__title">New Releases</h2>
+          <button class="section__show-all">Show all</button>
+        </div>
+        <div class="card-row" id="cards-new-releases"></div>
+      </section>
+
+      <!-- Section: Trending Songs -->
+      <section class="section" id="section-trending">
+        <div class="section__header">
+          <h2 class="section__title">Trending Now</h2>
+          <button class="section__show-all">Show all</button>
+        </div>
+        <div class="track-list" id="track-list">
+          <div class="track-list__header">
+            <span>#</span>
+            <span>Title</span>
+            <span>Album</span>
+            <span style="text-align:right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18a8 8 0 110-16 8 8 0 010 16zm1-8.414V7a1 1 0 10-2 0v5a1 1 0 00.293.707l3 3a1 1 0 001.414-1.414L13 11.586z"/></svg>
+            </span>
+          </div>
+          <!-- Track rows populated by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===== NOW PLAYING BAR ===== -->
+  <footer class="now-playing" id="now-playing">
+
+    <!-- Track Info (left) -->
+    <div class="now-playing__track" id="np-track">
+      <img class="now-playing__art" id="np-art" src="assets/album_1.png" alt="Now playing album art">
+      <div class="now-playing__info">
+        <div class="now-playing__title" id="np-title">Neon Horizons</div>
+        <div class="now-playing__artist" id="np-artist">Synthwave Dreams</div>
+      </div>
+      <button class="now-playing__like" id="np-like" aria-label="Like">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </button>
+    </div>
+
+    <!-- Playback Controls (center) -->
+    <div class="now-playing__controls">
+      <div class="now-playing__buttons">
+        <button class="now-playing__btn" id="btn-shuffle" aria-label="Shuffle">
+          <svg viewBox="0 0 24 24"><path d="M14.83 13.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13zM14.83 6.76l-1.41 1.41 3.13 3.13L14.5 13.34H20V7.84l-2.04 2.04-3.13-3.12zM3.71 17.04l11.63-11.63 1.41 1.41L5.12 18.45l-1.41-1.41z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="now-playing__btn" id="btn-prev" aria-label="Previous">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="currentColor"/></svg>
+        </button>
+        <button class="now-playing__play-pause" id="btn-play-pause" aria-label="Play">
+          <svg viewBox="0 0 24 24" id="play-pause-icon"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        </button>
+        <button class="now-playing__btn" id="btn-next" aria-label="Next">
+          <svg viewBox="0 0 24 24"><path d="M16 18h2V6h-2zm-8.5-6l8.5 6V6z" fill="currentColor" transform="scale(-1,1) translate(-24,0)"/></svg>
+        </button>
+        <button class="now-playing__btn" id="btn-repeat" aria-label="Repeat">
+          <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="now-playing__progress">
+        <span class="now-playing__time" id="np-time-current">0:00</span>
+        <div class="progress-bar" id="progress-bar">
+          <div class="progress-bar__fill" id="progress-fill" style="width: 0%"></div>
+          <div class="progress-bar__thumb" id="progress-thumb" style="left: 0%"></div>
+        </div>
+        <span class="now-playing__time" id="np-time-total">3:45</span>
+      </div>
+    </div>
+
+    <!-- Extra Controls (right) -->
+    <div class="now-playing__extra">
+      <button class="now-playing__extra-btn" id="btn-queue" aria-label="Queue">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <button class="now-playing__extra-btn" id="btn-volume-icon" aria-label="Volume">
+        <svg viewBox="0 0 24 24" id="volume-icon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/></svg>
+      </button>
+      <div class="volume-bar" id="volume-bar">
+        <div class="volume-bar__fill" id="volume-fill" style="width: 70%"></div>
+        <div class="volume-bar__thumb" id="volume-thumb" style="left: 70%"></div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
